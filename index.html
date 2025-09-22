@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Solitaire Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div id="game-container">
+    <header>
+      <h1>Solitaire</h1>
+      <div id="timer">Time: 00:00</div>
+      <button id="new-game" class="btn-primary">Start New Game</button>
+      <button id="stop-timer" class="btn-primary">Stop Timer</button>
+      <div id="moves" class="btn-primary">Moves : 0</div>
+      <button id="undo-button" class="btn-primary">Undo</button>
+    </header>
+
+    <section id="top-row">
+      <div id="stock" class="pile"></div>
+      <div id="waste" class="pile"></div>
+
+      <div id="foundations">
+        <div class="foundation" data-suit="hearts"></div>
+        <div class="foundation" data-suit="diamonds"></div>
+        <div class="foundation" data-suit="clubs"></div>
+        <div class="foundation" data-suit="spades"></div>
+      </div>
+    </section>
+
+    <section id="tableau">
+      <div class="tableau-column" id="col0"></div>
+      <div class="tableau-column" id="col1"></div>
+      <div class="tableau-column" id="col2"></div>
+      <div class="tableau-column" id="col3"></div>
+      <div class="tableau-column" id="col4"></div>
+      <div class="tableau-column" id="col5"></div>
+      <div class="tableau-column" id="col6"></div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

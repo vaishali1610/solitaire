@@ -1,0 +1,251 @@
+/* Reset & base */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #142d4c;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #fff;
+  user-select: none;
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  min-height: 100vh;
+}
+
+#game-container {
+  width: 100%;
+  height: auto;
+  background: #142d4c;
+  border-radius: 12px;
+  padding: 20px 30px 40px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Header */
+header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+header h1 {
+  margin: 0;
+  font-weight: 700;
+  font-size: 2.5rem;
+  letter-spacing: 2px;
+  color: #e3f6f5;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.7);
+}
+
+#timer {
+  font-size: 1.25rem;
+  background: rgba(255 255 255 / 0.15);
+  padding: 6px 14px;
+  border-radius: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: #a0d8ef;
+  text-shadow: 0 0 4px #72b5e7;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #56ab2f, #a8e063);
+  border: none;
+  padding: 10px 22px;
+  border-radius: 30px;
+  font-weight: 700;
+  font-size: 1rem;
+  color: #142d4c;
+  cursor: pointer;
+  box-shadow: 0 6px 12px rgba(86,171,47,0.5);
+  transition: all 0.3s ease;
+  user-select: none;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #4a9427, #89c950);
+  box-shadow: 0 8px 18px rgba(74,148,39,0.8);
+  color: #f0fdf4;
+}
+
+.btn-primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 3px 8px rgba(74,148,39,0.6);
+}
+
+/* Top row: stock, waste, foundations */
+#top-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  align-items: center;
+  max-width: 840px;
+}
+
+.pile {
+  width: 100px;
+  height: 140px;
+  border-radius: 12px;
+  background: #0c1a2b;
+  box-shadow: inset 0 0 6px rgba(255 255 255 / 0.05),
+              0 3px 7px rgba(0, 0, 0, 0.6);
+  position: relative;
+  cursor: default;
+  user-select: none;
+  transition: background-color 0.3s ease;
+}
+
+.pile:hover {
+  background-color: #102d52;
+  cursor: pointer;
+}
+
+#stock {
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8), 0 3px 8px rgba(0, 0, 0, 0.8);
+}
+
+#waste {
+  box-shadow: inset 0 0 12px #5cb85c, 0 4px 10px #2d642d;
+}
+
+/* Foundations container */
+#foundations {
+  display: flex;
+  gap: 16px;
+}
+
+/* Each foundation */
+.foundation {
+  width: 100px;
+  height: 140px;
+  border-radius: 12px;
+  background: #0c1a2b;
+  box-shadow: inset 0 0 6px rgba(255 255 255 / 0.1),
+              0 3px 8px rgba(0, 0, 0, 0.7);
+  position: relative;
+  cursor: default;
+  transition: background-color 0.3s ease;
+}
+
+.foundation:hover {
+  background-color: #113a6a;
+  cursor: pointer;
+}
+
+/* Tableau section */
+#tableau {
+  width: 100%;
+  max-width: 840px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 40px;
+  min-height: 320px;
+  user-select: none;
+}
+
+/* Tableau columns */
+.tableau-column {
+  width: 100px;
+  min-height: 320px;
+  border-radius: 12px; 
+  position: relative;
+  overflow: visible;
+}
+
+/* Cards */
+.card {
+  width: 100px;
+  height: 140px;
+  border-radius: 12px;
+  position: absolute;
+  left: 0;
+  box-shadow:
+    0 3px 6px rgba(0,0,0,0.5),
+    inset 0 0 4px rgba(255 255 255 / 0.15);
+  background: #fff;
+  color: #000;
+  font-weight: 600;
+  user-select: none;
+  cursor: grab;
+  transition: box-shadow 0.2s ease;
+}
+
+.card.red {
+  color: #c53030;
+}
+
+.card:active {
+  cursor: grabbing;
+  box-shadow:
+    0 8px 15px rgba(0,0,0,0.8),
+    inset 0 0 6px rgba(255 255 255 / 0.25);
+}
+
+/* Card back */
+.card.back {
+  background: linear-gradient(135deg, #14477a, #0b2a4e);
+  border: 1px solid rgba(239, 235, 235, 0.461);
+  cursor: pointer;
+}
+
+/* Corner numbers & suits */
+.card > div {
+  pointer-events: none;
+}
+
+.card > div:first-child {
+  top: 6px;
+  left: 6px;
+  position: absolute;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.card > div:last-child {
+  bottom: 6px;
+  right: 6px;
+  position: absolute;
+  font-size: 16px;
+  line-height: 1;
+  transform: rotate(180deg);
+}
+
+/* Center content */
+.card > div:nth-child(3) {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  font-weight: 700;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Waste & stock placeholders */
+.empty-stock {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  font-size: 48px;
+  color: #9cc4e4cc;
+  user-select: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Scroll bar fix for drag and drop overflow */
+#tableau::-webkit-scrollbar {
+  display: none;
+}
