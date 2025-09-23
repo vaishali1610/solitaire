@@ -1,6 +1,6 @@
 const suits = ['hearts', 'diamonds', 'clubs', 'spades'];
 const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-
+ let username = localStorage.getItem('solitaire_username');
 let moveCount = 0;
 let moveHistory = [];
 let deck = [];
@@ -21,6 +21,7 @@ function createDeck() {
   }
   return d;
 }
+
 
 const undoBtn = document.getElementById('undo-button');
 undoBtn.addEventListener('click', undoMove);
@@ -51,7 +52,7 @@ function startTimer() {
   timerInterval = setInterval(() => {
     elapsedSeconds++;
     updateTimerDisplay();
-  }, 1000);
+  }, 1000); //1000 ms -> 1s
 }
 
 function stopTimer() {
@@ -96,7 +97,8 @@ updateMovesDisplay();
   startTimer();
 }
 
-function dealTableau() {
+function dealTableau() { //28 cards are dealt
+//col 0 cards 1 faceup 1 col 1 cards 2 faceup 1
   for (let col = 0; col < 7; col++) {
     for (let j = 0; j <= col; j++) {
       const card = stock.pop();
@@ -111,16 +113,15 @@ function render() {
   const wasteDiv = document.getElementById('waste');
   const foundationsDivs = document.querySelectorAll('.foundation');
   const tableauCols = document.querySelectorAll('.tableau-column');
-
+//Empty all piles visually before redrawing them, to avoid duplicates or leftover cards.
   stockDiv.innerHTML = '';
   wasteDiv.innerHTML = '';
-  foundationsDivs.forEach(div => div.innerHTML = '');
   tableauCols.forEach(div => div.innerHTML = '');
 
-  if (stock.length > 0) {
+  if (stock.length > 0) { //backside
     const cardEl = makeCardElement(null, false, true);
     stockDiv.appendChild(cardEl);
-  } else if (waste.length > 0) {
+  } else if (waste.length > 0) { //replay
     const placeholder = document.createElement('div');
     placeholder.classList.add('empty-stock');
     placeholder.textContent = '↻';
@@ -188,9 +189,9 @@ function render() {
       }
     });
 
-    div.addEventListener('dragover', ev => ev.preventDefault());
+    div.addEventListener('dragover', ev => ev.preventDefault()); //else drop wont work
     div.addEventListener('drop', ev => {
-      ev.preventDefault();
+      ev.preventDefault(); //stop opening
       if (dragData) {
         tryMoveToTableau(dragData, colIndex);
       }
@@ -205,6 +206,16 @@ function getSuitSymbol(suit) {
     clubs: '♣',
     spades: '♠'
   }[suit];
+}
+
+function checkWinCondition() {
+  const allComplete = Object.values(foundations).every(pile => pile.length === 13);
+  if (allComplete) {
+    stopTimer();
+    setTimeout(() => {
+      alert(`Congratulations! ${username} You won the game in ${moveCount} moves`);
+    }, 100);
+  }
 }
 
 function makeCardElement(cardObj, faceUp, isBack = false) {
@@ -255,6 +266,10 @@ function makeCardElement(cardObj, faceUp, isBack = false) {
 
   return div;
 }
+function autoMoveEnabled() {
+  const difficulty = localStorage.getItem('solitaire_difficulty') || 'easy';
+  return difficulty === 'easy';
+}
 
 function drawFromStock() {
   if (stock.length === 0) {
@@ -284,6 +299,7 @@ function drawFromStock() {
 
 
 function tryMoveFromWaste(card) {
+  if (!autoMoveEnabled()) return;
   if (canMoveToFoundation(card)) {
     moveWasteToFoundation();
   } else {
@@ -300,6 +316,7 @@ function tryMoveFromWaste(card) {
 }
 
 function tryMoveFromTableau(col, idx) {
+  if (!autoMoveEnabled()) return;
   const pile = tableau[col];
   const moveCards = pile.slice(idx);
   const bottomCard = moveCards[0];
@@ -328,10 +345,10 @@ function tryMoveFromTableau(col, idx) {
   checkStopTimerCondition();
 }
 
-function canMoveToFoundation(card) {
+function canMoveToFoundation(card) { //checks and returns boolean
   const suitPile = foundations[card.suit];
   if (suitPile.length === 0) {
-    return card.rank === 'A';
+    return card.rank === 'A'; 
   } else {
     const top = suitPile[suitPile.length - 1];
     return getRankValue(card.rank) === getRankValue(top.rank) + 1;
@@ -343,12 +360,13 @@ function canMoveToTableau(cardBottom, destTop) {
 }
 
 function moveWasteToFoundation() {
-  const card = waste.pop();
+const card = waste.pop();
   foundations[card.suit].push(card);
   moveHistory.push({ action: 'wasteToFoundation', card: card });
   checkStopTimerCondition();
   moveCount++;
   updateMovesDisplay();
+  checkWinCondition();
 }
 
 function moveWasteToTableau(destCol) {
@@ -358,6 +376,7 @@ function moveWasteToTableau(destCol) {
   checkStopTimerCondition();
   moveCount++;
   updateMovesDisplay();
+  checkWinCondition();
 }
 
 function moveTableauToFoundation(fromCol) {
@@ -374,6 +393,7 @@ function moveTableauToFoundation(fromCol) {
   checkStopTimerCondition();
   moveCount++;
   updateMovesDisplay();
+  checkWinCondition();
 }
 
 function moveTableauToTableau(fromCol, fromIdx, destCol) {
@@ -391,6 +411,7 @@ function moveTableauToTableau(fromCol, fromIdx, destCol) {
   checkStopTimerCondition();
   moveCount++;
   updateMovesDisplay();
+  checkWinCondition();
 }
 
 function undoMove() {
@@ -419,7 +440,9 @@ function undoMove() {
 
     case 'tableauToTableau':
       tableau[lastMove.destCol].splice(-lastMove.cards.length);
-      tableau[lastMove.fromCol] = tableau[lastMove.fromCol].slice(0, lastMove.fromIdx).concat(lastMove.cards);
+      //splice - changes original array returns removed elements
+      // slice - creates new array with selected
+      tableau[lastMove.fromCol] = tableau[lastMove.fromCol].slice(0, lastMove.fromIdx).concat(lastMove.cards); 
       break;
 
     default:
@@ -435,7 +458,8 @@ function undoMove() {
 function beginDrag(data, event) {
   dragData = data;
   event.dataTransfer.setData('text/plain', 'dragging');
-  event.dataTransfer.effectAllowed = 'move';
+  //a special object that stores data about what you’re dragging.
+  event.dataTransfer.effectAllowed = 'move'; //type of drag and drop like copy
 }
 
 function tryMoveToFoundation(drag, destSuit) {
@@ -512,13 +536,34 @@ function tryMoveToTableau(drag, destCol) {
   }
 }
 
- document.addEventListener('DOMContentLoaded', () => { 
-   initGame(); 
-   const newGameBtn = document.getElementById('new-game'); 
-   newGameBtn.addEventListener('click', () => { stopTimer(); 
-      initGame(); }); }); 
-   const stopTimerBtn = document.getElementById('stop-timer'); 
-   stopTimerBtn.addEventListener('click', () => { stopTimer(); });
+ document.addEventListener('DOMContentLoaded', () => {
+  const username = localStorage.getItem('solitaire_username') || 'Player';
+  const difficulty = localStorage.getItem('solitaire_difficulty') || 'easy';
+  
+
+
+  // Control features based on difficulty
+  if (difficulty === 'hard') {
+    document.getElementById('undo-button').style.display = 'none';
+    setTimeout(() => {
+      stopTimer();
+      alert('Time is up! Game over.');
+      initGame(); // Optional: restart
+    }, 25 * 60 * 1000); // 25 minutes
+  } 
+
+  initGame();
+
+  document.getElementById('new-game').addEventListener('click', () => {
+    stopTimer();
+    initGame();
+  });
+
+  document.getElementById('stop-timer').addEventListener('click', () => {
+    stopTimer();
+  });
+});
+
 
 
 

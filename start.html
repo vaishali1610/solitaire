@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Solitaire Start</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Verdana, sans-serif;
+      background: linear-gradient(135deg, #0d66f4, #2564ebde);
+      color: white;
+      margin: 0;
+      padding: 20px;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #container {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 40px 50px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      width: 320px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin-bottom: 30px;
+      font-weight: 700;
+      font-size: 2rem;
+      letter-spacing: 1.2px;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 12px 15px;
+      margin-bottom: 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      background-color: rgba(255, 255, 255, 0.25);
+      color: #161515;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background-color: #2563eb;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.6);
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #1e40af;
+      box-shadow: 0 6px 20px rgba(30, 64, 175, 0.8);
+    }
+
+    #main-wrapper {
+      display: flex;
+      gap: 40px;
+      max-width: 900px;
+      width: 100%;
+      padding: 0 20px;
+    }
+    #perks {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 30px 30px;
+      flex-grow: 1;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      color: #d6dced;
+    }
+
+    #perks h2 {
+      font-weight: 700;
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      border-bottom: 2px solid rgba(255,255,255,0.3);
+      padding-bottom: 8px;
+    }
+
+    #perks ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    #perks li {
+      margin-bottom: 18px;
+      font-size: 1rem;
+      line-height: 1.4;
+      position: relative;
+      padding-left: 28px;
+    }
+
+    #perks li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: #24ec32; 
+      font-weight: 700;
+    }
+    .difficulty-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+      color: #bfdbfe;
+    }
+
+  </style>
+</head>
+<body>
+  <div id="main-wrapper">
+    <div id="container">
+      <h1>Start Solitaire</h1>
+      <form id="startForm" autocomplete="off">
+        <input
+          type="text"
+          id="username"
+          placeholder="Enter your name"
+          required
+          minlength="2"
+          maxlength="20"
+          autocomplete="off"
+        />
+        <select id="difficulty" required>
+          <option value="" disabled selected>Select difficulty</option>
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+        <button type="submit" id="startBtn" disabled>Start Game</button>
+      </form>
+    </div>
+
+    <div id="perks">
+      <h2>Difficulty Perks</h2>
+      <ul>
+        <li>
+          <div class="difficulty-title" style="color: #24ec32;">Easy</div>
+Flexible time | Automoves available | Unlimited undo
+        </li>
+        <li>
+          <div class="difficulty-title" style="color: yellow;">Medium</div>
+Flexible time | no automoves
+        </li>
+        <li>
+          <div class="difficulty-title" style="color: rgb(174, 8, 8)">Hard</div>
+No Automoves | Limited Time | No undo
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const usernameInput = document.getElementById('username');
+    const difficultySelect = document.getElementById('difficulty');
+    const startBtn = document.getElementById('startBtn');
+
+    function validateForm() {
+      const username = usernameInput.value.trim();
+      const difficulty = difficultySelect.value;
+      startBtn.disabled = !(username.length >= 2 && difficulty);
+    }
+
+    usernameInput.addEventListener('input', validateForm);
+    difficultySelect.addEventListener('change', validateForm);
+
+    document.getElementById('startForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const username = usernameInput.value.trim();
+      const difficulty = difficultySelect.value;
+      if (username && difficulty) {
+        localStorage.setItem('solitaire_username', username);
+        localStorage.setItem('solitaire_difficulty', difficulty);
+        window.location.href = 'index.html';
+      }
+    });
+
+    validateForm();
+  </script>
+</body>
+</html>
